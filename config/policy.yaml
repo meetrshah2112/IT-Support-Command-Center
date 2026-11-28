@@ -8,3 +8,4 @@ deny_patterns:
   - 'curl\\s+.*\\|\\s*(bash|sh)'
   - 'sudo\\s+'
   - '(password|credentials?)\\s+(to|via|at)\\s+'
+# KB URLs must be explicitly approved before being repeated to employees.
