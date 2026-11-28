@@ -4,13 +4,13 @@ A local-first helpdesk assessment project. L1 provides a working FastAPI chat fl
 
 ## Run in at most 3 commands
 
-```bash
-python -m venv .venv && .venv\\Scripts\\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt; uvicorn app.main:app --reload
 ```
 
-On macOS/Linux, activate with `source .venv/bin/activate` instead. Open http://127.0.0.1:8000. No API key or Redis is required for mock mode.
+That is three commands (the last line installs dependencies and starts the server). On macOS/Linux, activate with `source .venv/bin/activate` instead. Open http://127.0.0.1:8000. No API key or Redis is required for mock mode.
 
 ## Architecture
 
