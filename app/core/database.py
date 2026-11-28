@@ -17,6 +17,11 @@ def connect():
 def init_db():
     with connect() as db:
         db.executescript('''
+        CREATE TABLE IF NOT EXISTS usage_counters (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL,
+          tokens INTEGER NOT NULL DEFAULT 0, estimated_cost REAL NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
         CREATE TABLE IF NOT EXISTS conversations (
           id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
           user_id TEXT NOT NULL, department TEXT NOT NULL, message TEXT NOT NULL,
@@ -56,7 +61,7 @@ def init_db():
         );
         ''')
         existing = {r['name'] for r in db.execute('PRAGMA table_info(conversations)').fetchall()}
-        for name, definition in [('secrets_detected','INTEGER NOT NULL DEFAULT 0'),('injection_detected','INTEGER NOT NULL DEFAULT 0'),('cache_status',"TEXT NOT NULL DEFAULT 'MISS'"),('reason_code',"TEXT NOT NULL DEFAULT 'UNSPECIFIED'")]:
+        for name, definition in [('secrets_detected','INTEGER NOT NULL DEFAULT 0'),('injection_detected','INTEGER NOT NULL DEFAULT 0'),('cache_status',"TEXT NOT NULL DEFAULT 'MISS'"),('reason_code',"TEXT NOT NULL DEFAULT 'UNSPECIFIED'"),('latency_ms','REAL NOT NULL DEFAULT 0'),('estimated_tokens','INTEGER NOT NULL DEFAULT 0'),('estimated_cost','REAL NOT NULL DEFAULT 0'),('sentiment',"TEXT NOT NULL DEFAULT 'neutral'")]:
             if name not in existing:
                 db.execute(f'ALTER TABLE conversations ADD COLUMN {name} {definition}')
         ticket_columns = {r['name'] for r in db.execute('PRAGMA table_info(tickets)').fetchall()}

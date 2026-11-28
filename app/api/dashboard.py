@@ -2,6 +2,7 @@ import json
 from fastapi import APIRouter
 from app.core.database import connect
 from app.services.knowledge_base import load_articles
+from app.services.l4_ops import l4_metrics
 router = APIRouter()
 
 @router.get('/dashboard')
@@ -21,7 +22,7 @@ def dashboard():
           SUM(CASE WHEN cache_status='HIT' THEN 1 ELSE 0 END) cache_hits FROM conversations''').fetchone()
     flagged = [{'id':a['id'],'title':a['title'],'quarantined_sentences':a['quarantined_sentences']} for a in load_articles() if a['flagged']]
     return {'conversations':[dict(r) for r in rows], 'tickets':[dict(r) for r in tickets],
-            'metrics':dict(metrics), 'security_events':[dict(r) for r in events], 'flagged_articles':flagged, 'outbox':[dict(r) for r in outbox], 'audit_log':[dict(r) for r in audits]}
+            'metrics':dict(metrics), 'security_events':[dict(r) for r in events], 'flagged_articles':flagged, 'outbox':[dict(r) for r in outbox], 'audit_log':[dict(r) for r in audits], 'l4_metrics':l4_metrics()}
 
 from pydantic import BaseModel, Field
 from fastapi import HTTPException

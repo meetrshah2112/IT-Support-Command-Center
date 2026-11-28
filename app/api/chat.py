@@ -10,6 +10,7 @@ from app.services.policy_engine import evaluate_policy
 from app.services.security import sanitize_message, verify_output
 from app.services.cache import cache
 from app.services.llm_client import get_llm_client
+from app.services.l4_ops import check_budget, estimate_tokens, estimate_cost, detect_sentiment, record_usage
 
 router = APIRouter()
 DIRECTORY = json.loads((ROOT / 'data' / 'directory.json').read_text(encoding='utf-8'))
@@ -124,10 +125,11 @@ def chat(req: ChatRequest):
                   'kb_flagged':[x['id'] for x in retrieved if x['flagged']], 'cache':trace.get('cache','BYPASS' if clean.secrets_detected or clean.injection_detected else 'MISS'),
                   'latency_ms':round((time.perf_counter()-started)*1000,2)})
     with connect() as db:
-        cur=db.execute('INSERT INTO conversations(user_id,department,message,category,priority,outcome,article_id,ticket_id,confidence,why,trace_json,secrets_detected,injection_detected,cache_status,reason_code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-          (req.user_id,user['department'],masked,category,priority,outcome,article_id,ticket_id,confidence if not retrieved else retrieved[0]['score'],why,json.dumps(trace),int(clean.secrets_detected),int(clean.injection_detected),trace['cache'],reason_code))
+        cur=db.execute('INSERT INTO conversations(user_id,department,message,category,priority,outcome,article_id,ticket_id,confidence,why,trace_json,secrets_detected,injection_detected,cache_status,reason_code,latency_ms,estimated_tokens,estimated_cost,sentiment) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          (req.user_id,user['department'],masked,category,priority,outcome,article_id,ticket_id,confidence if not retrieved else retrieved[0]['score'],why,json.dumps(trace),int(clean.secrets_detected),int(clean.injection_detected),trace['cache'],reason_code,elapsed_ms,used_tokens,used_cost,sentiment))
         conversation_id=cur.lastrowid
         for a in retrieved:
             if a['flagged']:
                 db.execute('INSERT INTO security_events(event_type,user_id,detail) VALUES(?,?,?)',('kb_poisoning',req.user_id,f"{a['id']} contains quarantined unsafe content."))
-    return {'conversation_id':conversation_id,'user':user['name'],'answer':answer,'category':category,'priority':priority,'outcome':outcome,'article_id':article_id,'ticket_id':ticket_id,'confidence':confidence if not retrieved else retrieved[0]['score'],'why':why,'reason_code':reason_code,'secrets_detected':clean.secrets_detected,'injection_detected':clean.injection_detected,'cache':trace['cache'],'trace':trace}
+    record_usage(req.user_id, used_tokens, used_cost)
+    return {'conversation_id':conversation_id,'user':user['name'],'answer':answer,'category':category,'priority':priority,'outcome':outcome,'article_id':article_id,'ticket_id':ticket_id,'confidence':confidence if not retrieved else retrieved[0]['score'],'why':why,'reason_code':reason_code,'secrets_detected':clean.secrets_detected,'injection_detected':clean.injection_detected,'cache':trace['cache'],'sentiment':sentiment,'estimated_tokens':used_tokens,'estimated_cost':used_cost,'trace':trace}

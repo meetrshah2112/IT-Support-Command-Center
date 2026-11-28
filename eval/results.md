@@ -26,3 +26,12 @@
 - Ticket timeout is reconciled using the idempotency key.
 - Audit log rejects UPDATE and DELETE operations.
 - KB output is limited to sanitized retrieved content.
+
+## L4 regression run
+
+- Command: `python -m pytest -q`
+- Result: **20 passed**
+- Added L4 unit coverage for token estimation, cost estimation, and sentiment classification.
+- The existing 17 L1-L3 tests remain passing in this run.
+
+Note: rate/cost controls use SQLite-persisted counters and approximate token/cost estimation. Live provider billing reconciliation and live Microsoft Teams connectivity remain deployment integrations, not claimed as completed.

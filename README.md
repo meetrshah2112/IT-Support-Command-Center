@@ -85,3 +85,21 @@ L3 adds a code-owned policy engine, open-ticket duplicate linking, idempotent ti
 - `python -m unittest discover -s tests -v` runs the unit suite.
 
 The mock ticket adapter simulates the scenario-9 post-commit timeout when the request is a Mac performance issue. This is a deterministic assessment fixture, not a real ServiceNow/Jira integration. The outbox retry endpoint is a manually triggered reconciliation hook; production deployment should run it as a scheduled worker.
+
+
+## L4: operational controls and observability
+
+- Per-user hourly message limits and daily token budgets are enforced in code before model/cache work. Limits are configured in `config/policy.yaml`.
+- Approximate token usage and USD cost are recorded per conversation. The estimate uses a configurable `estimated_cost_per_1k_tokens_usd`; provider-reported usage should replace this estimate when a live LLM adapter is enabled.
+- Dashboard L4 metrics include deflection rate, average latency, estimated tokens/cost, sentiment counts and per-user daily usage.
+- Sentiment is a lightweight deterministic lexicon (positive/neutral/negative); it is a trend indicator, not a psychological assessment.
+- Rate-limit events are visible in the security events panel. Existing L3 security alerts continue to surface KB poisoning, prompt injection and priority manipulation.
+- `docs/teams-integration.md` describes the secure Bot Framework -> shared chat pipeline. Live Teams connectivity is not enabled by this local assessment build.
+
+### L4 configuration
+
+`config/policy.yaml` controls `rate_limits.messages_per_hour`, `rate_limits.token_budget_per_day`, and `estimated_cost_per_1k_tokens_usd`. SQLite stores usage counters and per-conversation estimates. Redis remains the optional cache backend; usage budgets are persisted in SQLite so the limits still work when Redis is unavailable.
+
+### Cost-estimation limitation
+
+The current project uses a mock LLM by default. Token and cost values are estimates based on text length and a configurable rate, not actual provider billing data. A production provider integration should persist provider-reported prompt/completion token counts and use the provider's current pricing.

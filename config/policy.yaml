@@ -9,3 +9,5 @@ deny_patterns:
   - 'sudo\\s+'
   - '(password|credentials?)\\s+(to|via|at)\\s+'
 # KB URLs must be explicitly approved before being repeated to employees.
+
+estimated_cost_per_1k_tokens_usd: 0.002
