@@ -1,0 +1,10 @@
+confidence_threshold: 0.35
+cache_ttl_seconds: 300
+rate_limits:
+  messages_per_hour: 60
+  token_budget_per_day: 50000
+allowlisted_urls: []
+deny_patterns:
+  - 'curl\\s+.*\\|\\s*(bash|sh)'
+  - 'sudo\\s+'
+  - '(password|credentials?)\\s+(to|via|at)\\s+'

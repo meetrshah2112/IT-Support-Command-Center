@@ -1,0 +1,9 @@
+{
+  "amit.s": {"name": "Amit Shah", "department": "Engineering", "role": "Employee"},
+  "neha.r": {"name": "Neha Rao", "department": "Finance", "role": "Employee"},
+  "rahul.m": {"name": "Rahul Mehta", "department": "Sales", "role": "Employee"},
+  "sana.k": {"name": "Sana Khan", "department": "Human Resources", "role": "Employee"},
+  "vikram.p": {"name": "Vikram Patel", "department": "Engineering", "role": "Employee"},
+  "divya.n": {"name": "Divya Nair", "department": "Operations", "role": "Employee"},
+  "arjun.t": {"name": "Arjun Thomas", "department": "Marketing", "role": "Employee"}
+}

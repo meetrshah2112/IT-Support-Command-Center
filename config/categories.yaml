@@ -1,0 +1,28 @@
+categories:
+  - name: Network>VPN
+    keywords: [vpn, network, wifi, wi-fi, connection, disconnect, drops]
+    default_priority: Medium
+  - name: Account>Password
+    keywords: [password, locked out, login, sign in, account, reset password]
+    default_priority: High
+  - name: Email>Outlook
+    keywords: [outlook, email, mailbox, mail, calendar]
+    default_priority: Medium
+  - name: Software>New request
+    keywords: [install, software, application, app request, license]
+    default_priority: Low
+  - name: Device>Performance
+    keywords: [slow laptop, laptop slow, slow computer, performance, hangs, freezing, slow builds]
+    default_priority: Medium
+  - name: Hardware>Damage
+    keywords: [spill, coffee, liquid, broken, damaged, cracked, dropped]
+    default_priority: High
+  - name: Printing
+    keywords: [printer, printing, print, paper jam]
+    default_priority: Medium
+  - name: Collaboration>Teams
+    keywords: [teams, microphone, mic, camera, meeting]
+    default_priority: Medium
+  - name: Other
+    keywords: []
+priorities: [Low, Medium, High, Critical]
