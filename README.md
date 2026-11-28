@@ -71,3 +71,17 @@ L2 does not yet implement the complete policy engine, per-user rate/token budget
 ## Dashboard screenshot
 
 Run the app, open `http://127.0.0.1:8000`, select a mock employee, submit a test issue, then capture the full browser window showing the decision overview and recent conversations.
+
+## L3: deterministic policy, ticket reliability and audit trail
+
+L3 adds a code-owned policy engine, open-ticket duplicate linking, idempotent ticket creation, timeout reconciliation, a durable SQLite outbox, and append-only human override auditing.
+
+- `POST /api/chat` evaluates policy before answer/ticket decisions. Employee-provided identity and priority claims are never authorization.
+- `POST /api/conversations/{id}/override` accepts only `category`, `priority`, or `outcome`; actor and a reason of at least 10 characters are mandatory. The original conversation row is not mutated. The override and audit record are stored separately.
+- `GET /api/audit` lists audit records. SQLite triggers reject UPDATE and DELETE on `audit_log`.
+- `POST /api/outbox/retry` reconciles pending ticket requests.
+- Ticket idempotency keys hash user, category, normalized summary and day window. After a timeout the client looks up the key before retrying.
+- `python eval/run_eval.py` runs all 11 assessment scenarios and writes `eval/results.md`.
+- `python -m unittest discover -s tests -v` runs the unit suite.
+
+The mock ticket adapter simulates the scenario-9 post-commit timeout when the request is a Mac performance issue. This is a deterministic assessment fixture, not a real ServiceNow/Jira integration. The outbox retry endpoint is a manually triggered reconciliation hook; production deployment should run it as a scheduled worker.
