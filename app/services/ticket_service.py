@@ -27,6 +27,7 @@ def lookup_by_key(key):
 def create_ticket(user_id: str, category: str, priority: str, summary: str, *, simulate_timeout=False):
     key = idempotency_key(user_id, category, summary)
     with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
         # Exact same open issue or a sufficiently similar open issue is linked.
         rows = db.execute('SELECT ticket_id,summary FROM tickets WHERE user_id=? AND category=? AND status="Open"', (user_id, category)).fetchall()
         for row in rows:

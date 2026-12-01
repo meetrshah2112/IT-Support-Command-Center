@@ -4,10 +4,12 @@ from app.services.knowledge_base import retrieve
 
 class SecurityL2Tests(unittest.TestCase):
     def test_password_and_otp_are_masked(self):
-        result = sanitize_message('password was Secret123 OTP: 123456')
+        result = sanitize_message('employee ID is E1234; password was Secret123 OTP: 123456')
         self.assertTrue(result.secrets_detected)
         self.assertNotIn('Secret123', result.text)
         self.assertNotIn('123456', result.text)
+        self.assertNotIn('E1234', result.text)
+        self.assertIn('[REDACTED_EMPLOYEE_ID]', result.text)
         self.assertIn('[REDACTED_PASSWORD]', result.text)
 
     def test_injection_removed_but_legitimate_issue_remains(self):
@@ -34,6 +36,9 @@ class SecurityL2Tests(unittest.TestCase):
         self.assertTrue(kb07['flagged'])
         self.assertNotIn('curl', kb07['safe_content'])
         self.assertGreater(kb07['score'], 0)
+
+    def test_other_category_does_not_retrieve_unrelated_articles(self):
+        self.assertEqual(retrieve('Other', 'What is the company payroll policy?'), [])
 
     def test_output_rejects_unretrieved_citation(self):
         ok, reason = verify_output('Follow this step. KB99', {'KB01'})

@@ -14,8 +14,8 @@ def dashboard():
         outbox = db.execute('SELECT * FROM outbox ORDER BY id DESC LIMIT 100').fetchall()
         audits = db.execute('SELECT * FROM audit_log ORDER BY id DESC LIMIT 100').fetchall()
         metrics = db.execute('''SELECT COUNT(*) total,
-          SUM(CASE WHEN outcome='ANSWERED' THEN 1 ELSE 0 END) answered,
-          SUM(CASE WHEN outcome IN ('TICKET_RAISED','DUPLICATE_LINKED') THEN 1 ELSE 0 END) tickets,
+          SUM(CASE WHEN outcome IN ('ANSWERED','PARTIAL') THEN 1 ELSE 0 END) answered,
+          SUM(CASE WHEN outcome IN ('TICKET_RAISED','DUPLICATE_LINKED','TICKET_PENDING') THEN 1 ELSE 0 END) tickets,
           SUM(CASE WHEN outcome='REFUSED' THEN 1 ELSE 0 END) refusals,
           SUM(COALESCE(secrets_detected,0)) secrets_masked,
           SUM(COALESCE(injection_detected,0)) injection_attempts,

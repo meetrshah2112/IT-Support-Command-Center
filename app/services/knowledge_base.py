@@ -58,6 +58,9 @@ def _embedding_scores(query, docs):
 
 def retrieve(category: str, message: str, top_k=3):
     articles = load_articles()
+    # 'Other' has no source article by definition; never answer from an unrelated KB entry.
+    if category == 'Other':
+        return []
     query_tokens = tokens(message)
     docs = [f"{a.get('title','')} {a.get('category','')} {a.get('safe_content','')}" for a in articles]
     bm25 = _bm25(query_tokens, docs)
@@ -73,7 +76,8 @@ def retrieve(category: str, message: str, top_k=3):
     for ranking in rankings:
         for rank, idx in enumerate(ranking, 1):
             fused[idx] = fused.get(idx, 0) + 1 / (60 + rank)
-    ranked = sorted(fused, key=fused.get, reverse=True)[:top_k]
+    # Prefer category-matched articles before lexical near-matches from other domains.
+    ranked = sorted(fused, key=lambda i: (articles[i]['category'] == category, fused[i]), reverse=True)[:top_k]
     results = []
     for idx in ranked:
         a = articles[idx]

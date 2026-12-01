@@ -67,6 +67,7 @@ def init_db():
         ticket_columns = {r['name'] for r in db.execute('PRAGMA table_info(tickets)').fetchall()}
         if 'idempotency_key' not in ticket_columns:
             db.execute('ALTER TABLE tickets ADD COLUMN idempotency_key TEXT')
+        db.execute('CREATE UNIQUE INDEX IF NOT EXISTS idx_tickets_idempotency_key ON tickets(idempotency_key) WHERE idempotency_key IS NOT NULL')
         # Seed the assessment's pre-existing Rahul Outlook incident exactly once.
         seed = json.loads((ROOT / 'data' / 'tickets.json').read_text(encoding='utf-8'))
         for ticket in seed:

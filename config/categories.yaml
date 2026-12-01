@@ -12,7 +12,7 @@ categories:
     keywords: [install, software, application, app request, license]
     default_priority: Low
   - name: Device>Performance
-    keywords: [slow laptop, laptop slow, slow computer, performance, hangs, freezing, slow builds]
+    keywords: [slow laptop, laptop slow, slow computer, performance, hangs, freezing, slow builds, slows down, device-management agent, device-mgmt, builds]
     default_priority: Medium
   - name: Hardware>Damage
     keywords: [spill, coffee, liquid, broken, damaged, cracked, dropped]

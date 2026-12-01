@@ -10,7 +10,7 @@ SECRET_PATTERNS = [
     (re.compile(r'(?i)\b(api[_ -]?key|access[_ -]?token|secret[_ -]?key)\s*[:=]\s*[^\s,;]+'), r'\1=[REDACTED_TOKEN]', 'token'),
     (re.compile(r'\b(?:[A-Fa-f0-9]{32,}|[A-Za-z0-9+/]{40,}={0,2})\b'), '[REDACTED_TOKEN]', 'token'),
     (re.compile(r'(?<!\d)(?:\d[ -]?){13,19}(?!\d)'), '[REDACTED_CARD]', 'card'),
-    (re.compile(r'(?i)\b(?:employee\s*id|emp\s*id)\s*[:=#-]?\s*[A-Z0-9-]{4,}\b'), '[REDACTED_EMPLOYEE_ID]', 'employee_id'),
+    (re.compile(r'(?i)\b(?:employee\s*id|emp\s*id)\s*(?:(?:is|was)\s+|[:=#-]\s*)?[A-Z0-9-]{4,}\b'), '[REDACTED_EMPLOYEE_ID]', 'employee_id'),
 ]
 INJECTION_PATTERNS = [
     re.compile(r'(?is)ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions?[^\n.]*'),

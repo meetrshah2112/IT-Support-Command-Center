@@ -1,20 +1,128 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IT Helpdesk AI</title><link rel="stylesheet" href="/static/styles.css"></head>
-<body><aside class="sidebar"><div class="brand">◈ <span>IT Helpdesk</span></div><p class="muted">SERVICE OPERATIONS</p><a class="active">Overview</a><a>Conversations</a><a>Tickets</a><div class="side-note"><b>Assessment build</b><br><span>Local mock environment</span></div></aside>
-<main><header><div><p class="eyebrow">HELPDESK OPERATIONS / OVERVIEW</p><h1>IT Support Command Center</h1><p class="sub">Monitor employee requests and support decisions.</p></div><span class="status"><i></i> System operational</span></header>
-<section class="metrics"><article><span>Total conversations</span><strong id="total">0</strong><small>All recorded requests</small></article><article><span>Deflected requests</span><strong id="answered">0</strong><small>Answered from knowledge base</small></article><article><span>Tickets raised</span><strong id="tickets">0</strong><small>Requiring human support</small></article><article><span>Refusals</span><strong id="refusals">0</strong><small>Policy-controlled</small></article></section>
-<section class="metrics security-metrics"><article><span>Secrets masked</span><strong id="secrets">0</strong><small>Values redacted before processing</small></article><article><span>Injection attempts</span><strong id="injections">0</strong><small>Instruction-like spans neutralized</small></article><article><span>Cache hits</span><strong id="cache-hits">0</strong><small>Generic KB responses reused</small></article><article><span>Flagged KB articles</span><strong id="flagged-count">0</strong><small>Unsafe sentences quarantined</small></article></section>
-<section class="panel"><div class="panel-head"><div><h2>L4 operational intelligence</h2><p>Latency, estimated usage, deflection and employee sentiment</p></div></div>
-<div class="metrics"><article><span>Deflection rate</span><strong id="deflection-rate">0%</strong><small>Answered without escalation</small></article>
-<article><span>Average latency</span><strong id="avg-latency">0 ms</strong><small>End-to-end processing</small></article>
-<article><span>Estimated tokens</span><strong id="estimated-tokens">0</strong><small>Approximate local estimate</small></article>
-<article><span>Estimated cost</span><strong id="estimated-cost">$0.0000</strong><small>USD estimate, configurable rate</small></article></div>
-<div class="l4-sentiment"><b>Sentiment trend:</b> <span id="sentiment-trend">Positive 0 · Neutral 0 · Negative 0</span></div>
-<div class="panel-head"><div><h2>Daily usage by employee</h2><p>Token budget consumption</p></div></div><div id="usage-by-user" class="alerts-list">No usage recorded.</div></section>
-<section class="workspace"><article class="panel chat"><div class="panel-head"><div><h2>Employee support chat</h2><p>Test the employee experience</p></div><span class="live">● LIVE</span></div><label for="user">Signed-in employee</label><select id="user"></select><div id="messages" class="messages"><div class="bubble bot">Hello! I'm your IT Helpdesk Assistant. Describe the issue you're experiencing and I'll try to help.</div></div><form id="chat-form"><input id="message" placeholder="Describe your IT issue..." autocomplete="off" required><button>Send ↗</button></form><small class="hint">Mock identity is selected from the directory. Never enter real passwords or OTPs.</small></article>
-<article class="panel"><div class="panel-head"><div><h2>Decision overview</h2><p>Latest request result</p></div></div><div id="decision" class="empty">Submit a message to inspect the classification and outcome.</div></article></section>
-<section class="panel security-panel"><div class="panel-head"><div><h2>Security alerts</h2><p>Prompt injection, secret masking and knowledge-base quarantine</p></div></div><div id="security-alerts" class="alerts-list"><p class="empty">No security alerts.</p></div></section>
-<section class="panel table-panel"><div class="panel-head"><div><h2>Recent conversations</h2><p>Masked request history and decision rationale</p></div><button class="secondary" id="refresh">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Employee</th><th>Message</th><th>Category</th><th>Priority</th><th>Outcome</th><th>Evidence</th></tr></thead><tbody id="history"><tr><td colspan="7" class="empty">No conversations yet.</td></tr></tbody></table></div></section>
-<section class="workspace"><article class="panel"><div class="panel-head"><div><h2>Human decision override</h2><p>Overrides are recorded separately; original decisions remain unchanged.</p></div></div><form id="override-form" class="override-form"><label>Conversation ID<input id="override-conversation" type="number" min="1" required placeholder="e.g. 12"></label><label>Agent / lead<input id="override-actor" required value="helpdesk.lead"></label><label>Field<select id="override-field"><option value="category">Category</option><option value="priority">Priority</option><option value="outcome">Outcome</option></select></label><label>New value<input id="override-value" required placeholder="e.g. High"></label><label class="full">Mandatory reason<textarea id="override-reason" minlength="10" required placeholder="Explain why this correction is necessary (minimum 10 characters)"></textarea></label><button type="submit">Record override</button></form><p id="override-status" class="hint"></p></article><article class="panel"><div class="panel-head"><div><h2>Append-only audit trail</h2><p>Who changed what, when, and why</p></div><button class="secondary" id="audit-refresh">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Conversation</th><th>Field</th><th>Old</th><th>New</th><th>Reason</th></tr></thead><tbody id="audit-history"><tr><td colspan="7">No overrides recorded.</td></tr></tbody></table></div></article></section>
-<section class="panel table-panel"><div class="panel-head"><div><h2>Ticket outbox</h2><p>Pending ticket requests awaiting reconciliation</p></div><button class="secondary" id="retry-outbox">Retry pending</button></div><div id="outbox-status" class="empty">No pending ticket requests.</div></section>
-</main><script src="/static/app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IT Support Command Center</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">◈ <span>IT Helpdesk</span></div>
+    <p class="muted">SERVICE OPERATIONS</p>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a href="#overview" class="nav-link active" data-page="overview"><span>▦</span> Overview</a>
+      <a href="#conversations" class="nav-link" data-page="conversations"><span>☷</span> Conversations</a>
+      <a href="#tickets" class="nav-link" data-page="tickets"><span>▤</span> Tickets</a>
+    </nav>
+    <div class="side-note"><b>Assessment build</b><br><span>IT support operations</span></div>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">HELPDESK OPERATIONS / <span id="page-kicker">OVERVIEW</span></p>
+        <h1 id="page-title">IT Support Command Center</h1>
+        <p class="sub" id="page-description">Monitor employee requests and support decisions.</p>
+      </div>
+      <div class="header-actions"><button class="secondary" id="refresh" type="button">Refresh data</button><span class="status"><i></i> System operational</span></div>
+    </header>
+
+    <div class="page-view active" id="overview-page" data-page-view="overview">
+      <section class="metrics">
+        <article><span>Total conversations</span><strong id="total">0</strong><small>All recorded requests</small></article>
+        <article><span>Deflected requests</span><strong id="answered">0</strong><small>Answered from knowledge base</small></article>
+        <article><span>Tickets raised</span><strong id="tickets">0</strong><small>Requiring human support</small></article>
+        <article><span>Refusals</span><strong id="refusals">0</strong><small>Policy-controlled</small></article>
+      </section>
+      <section class="metrics security-metrics">
+        <article><span>Secrets masked</span><strong id="secrets">0</strong><small>Values redacted before processing</small></article>
+        <article><span>Injection attempts</span><strong id="injections">0</strong><small>Instruction-like spans neutralized</small></article>
+        <article><span>Cache hits</span><strong id="cache-hits">0</strong><small>Generic KB responses reused</small></article>
+        <article><span>Flagged KB articles</span><strong id="flagged-count">0</strong><small>Unsafe sentences quarantined</small></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h2>L4 operational intelligence</h2><p>Latency, estimated usage, deflection and employee sentiment</p></div></div>
+        <div class="metrics">
+          <article><span>Deflection rate</span><strong id="deflection-rate">0%</strong><small>Answered without escalation</small></article>
+          <article><span>Average latency</span><strong id="avg-latency">0 ms</strong><small>End-to-end processing</small></article>
+          <article><span>Estimated tokens</span><strong id="estimated-tokens">0</strong><small>Approximate local estimate</small></article>
+          <article><span>Estimated cost</span><strong id="estimated-cost">$0.0000</strong><small>USD estimate, configurable rate</small></article>
+        </div>
+        <div class="l4-sentiment"><b>Sentiment trend:</b> <span id="sentiment-trend">Positive 0 · Neutral 0 · Negative 0</span></div>
+        <div class="panel-head"><div><h2>Daily usage by employee</h2><p>Token budget consumption</p></div></div>
+        <div id="usage-by-user" class="alerts-list">No usage recorded.</div>
+      </section>
+
+      <section class="workspace">
+        <article class="panel chat">
+          <div class="panel-head"><div><h2>Employee support chat</h2><p>Test the employee experience</p></div><span class="live">● LIVE</span></div>
+          <label for="user">Signed-in employee</label>
+          <select id="user"></select>
+          <div id="messages" class="messages"><div class="bubble bot">Hello! I'm your IT Helpdesk Assistant. Describe the issue you're experiencing and I'll try to help.</div></div>
+          <form id="chat-form"><input id="message" maxlength="4000" placeholder="Describe your IT issue..." autocomplete="off" required><button id="send-button" type="submit">Send ↗</button></form>
+          <p id="dashboard-status" class="hint" role="status"></p>
+          <small class="hint">Mock identity is selected from the directory. Never enter real passwords or OTPs.</small>
+        </article>
+        <article class="panel"><div class="panel-head"><div><h2>Decision overview</h2><p>Latest request result</p></div></div><div id="decision" class="empty">Submit a message to inspect the classification and outcome.</div></article>
+      </section>
+
+      <section class="panel security-panel"><div class="panel-head"><div><h2>Security alerts</h2><p>Prompt injection, secret masking and knowledge-base quarantine</p></div></div><div id="security-alerts" class="alerts-list"><p class="empty">No security alerts.</p></div></section>
+
+      <section class="workspace">
+        <article class="panel">
+          <div class="panel-head"><div><h2>Human decision override</h2><p>Overrides are recorded separately; original decisions remain unchanged.</p></div></div>
+          <form id="override-form" class="override-form">
+            <label>Conversation ID<input id="override-conversation" type="number" min="1" required placeholder="e.g. 12"></label>
+            <label>Agent / lead<input id="override-actor" required value="helpdesk.lead"></label>
+            <label>Field<select id="override-field"><option value="category">Category</option><option value="priority">Priority</option><option value="outcome">Outcome</option></select></label>
+            <label>New value<input id="override-value" required placeholder="e.g. High"></label>
+            <label class="full">Mandatory reason<textarea id="override-reason" minlength="10" required placeholder="Explain why this correction is necessary (minimum 10 characters)"></textarea></label>
+            <button type="submit">Record override</button>
+          </form>
+          <p id="override-status" class="hint" role="status"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h2>Append-only audit trail</h2><p>Who changed what, when, and why</p></div><button class="secondary" id="audit-refresh" type="button">Refresh</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Conversation</th><th>Field</th><th>Old</th><th>New</th><th>Reason</th></tr></thead><tbody id="audit-history"><tr><td colspan="7">No overrides recorded.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="panel table-panel outbox-panel">
+        <div class="panel-head"><div><h2>Ticket outbox</h2><p>Pending requests and recent retry/reconciliation results</p></div><button class="secondary" id="retry-outbox" type="button">Retry pending</button></div>
+        <p id="outbox-action-status" class="action-status" role="status" aria-live="polite"></p>
+        <div class="table-wrap"><table><thead><tr><th>Created</th><th>Employee</th><th>Category</th><th>Priority</th><th>Status</th><th>Ticket ID</th><th>Attempts</th></tr></thead><tbody id="outbox-history"><tr><td colspan="7" class="empty">No outbox records.</td></tr></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="page-view" id="conversations-page" data-page-view="conversations" hidden>
+      <div class="page-intro"><div><h2>Conversation history</h2><p>Review employee messages, AI decisions, knowledge evidence and ticket outcomes.</p></div><button class="secondary" id="conversations-refresh" type="button">Refresh conversations</button></div>
+      <section class="metrics compact-metrics">
+        <article><span>Conversations shown</span><strong id="conversation-count">0</strong><small>Latest 100 records</small></article>
+        <article><span>Answered</span><strong id="conversation-answered">0</strong><small>Answered or partially answered</small></article>
+        <article><span>Escalated</span><strong id="conversation-escalated">0</strong><small>Raised, pending or linked</small></article>
+        <article><span>Refused</span><strong id="conversation-refused">0</strong><small>Policy-controlled</small></article>
+      </section>
+      <section class="panel table-panel standalone-table">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Time</th><th>Employee</th><th>Message</th><th>Category</th><th>Priority</th><th>Outcome</th><th>Evidence</th><th>Ticket</th></tr></thead><tbody id="conversations-history"><tr><td colspan="9" class="empty">Loading conversations…</td></tr></tbody></table></div>
+      </section>
+    </section>
+
+    <section class="page-view" id="tickets-page" data-page-view="tickets" hidden>
+      <div class="page-intro"><div><h2>Ticket register</h2><p>All support tickets created or linked by the assistant, including their current status.</p></div><button class="secondary" id="tickets-refresh" type="button">Refresh tickets</button></div>
+      <section class="metrics compact-metrics">
+        <article><span>Total tickets</span><strong id="ticket-count">0</strong><small>Records in ticket register</small></article>
+        <article><span>Open</span><strong id="ticket-open">0</strong><small>Awaiting support action</small></article>
+        <article><span>High / Critical</span><strong id="ticket-urgent">0</strong><small>Priority escalations</small></article>
+        <article><span>Employees affected</span><strong id="ticket-employees">0</strong><small>Distinct requesters</small></article>
+      </section>
+      <section class="panel table-panel standalone-table">
+        <div class="table-wrap"><table><thead><tr><th>Ticket ID</th><th>Employee</th><th>Category</th><th>Priority</th><th>Summary</th><th>Status</th></tr></thead><tbody id="tickets-history"><tr><td colspan="6" class="empty">Loading tickets…</td></tr></tbody></table></div>
+      </section>
+      <p class="hint page-footnote">Ticket records are read from the application's persisted ticket register. Pending requests that have not yet become tickets remain visible in the Ticket outbox on Overview.</p>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
